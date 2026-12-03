@@ -214,6 +214,21 @@ export function PaperStory() {
   }, [scroll, reduce]);
 
   useFrame(({ size }) => {
+    // WebKit can update an overflow element's scrollTop during momentum scrolling
+    // without the scroll event and Drei's internal target staying in sync.
+    // Reconcile the target from the actual scroll container every frame so the
+    // damped offset driving both the HTML story and 3D scene cannot get stranded.
+    const scrollElement = scroll.el;
+    if (scrollElement) {
+      const maxScroll = Math.max(0, scrollElement.scrollHeight - scrollElement.clientHeight);
+      const nativeOffset = maxScroll > 0
+        ? Math.max(0, Math.min(1, scrollElement.scrollTop / maxScroll))
+        : 0;
+      if (Number.isFinite(nativeOffset) && Math.abs(scroll.scroll.current - nativeOffset) > 0.0001) {
+        scroll.scroll.current = nativeOffset;
+      }
+    }
+
     if (progress.current) {
       progress.current.style.transform = `scaleX(${Math.max(0.015, scroll.offset)})`;
     }
