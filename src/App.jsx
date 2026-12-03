@@ -230,6 +230,23 @@ function SceneTint({ theme }) {
   return null;
 }
 
+// Use a lighter WebGL configuration on touch-first devices. Mobile Safari has a
+// tighter GPU memory budget than desktop browsers, especially with a full-screen scene.
+const COARSE_POINTER = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+const CANVAS_DPR = COARSE_POINTER ? [1, 1.25] : [1, 1.6];
+
+// Keep the WebGL canvas recoverable if iOS Safari temporarily loses its GPU context.
+function keepContext({ gl, invalidate }) {
+  const canvas = gl.domElement;
+  const handleContextLost = (event) => {
+    event.preventDefault();
+  };
+  const handleContextRestored = () => invalidate();
+
+  canvas.addEventListener("webglcontextlost", handleContextLost, false);
+  canvas.addEventListener("webglcontextrestored", handleContextRestored, false);
+}
+
 // Scene, body and dress picker: a small toggle that opens the choices.
 function ScenePicker({ themeId, setThemeId, gender, setGender, outfitId, setOutfitId, ride, setRide, gesture, setGesture, halo, setHalo }) {
   const [open, setOpen] = useState(false);
@@ -335,7 +352,7 @@ export default function App() {
       </Magnetic>
       </div>
     </motion.header>
-    <div className="paper-scene"><Canvas shadows dpr={[1,1.6]} camera={{position:[0,4.6,13],fov:38}} gl={{antialias:true,alpha:false}}>
+    <div className="paper-scene"><Canvas shadows={!COARSE_POINTER} dpr={CANVAS_DPR} camera={{position:[0,4.6,13],fov:38}} gl={{antialias:!COARSE_POINTER,alpha:false,powerPreference:COARSE_POINTER ? "low-power" : "high-performance"}} onCreated={keepContext}>
       <SceneTint theme={theme}/><ambientLight intensity={1.5}/><directionalLight castShadow position={[-5,9,7]} intensity={2.2} shadow-mapSize={[1024,1024]}/>
       <Suspense fallback={null}><ScrollControls pages={7} damping={0.18}><PaperWorld theme={theme} outfit={outfit} gender={genderInfo} ride={ride} halo={halo} gesture={gesture}/><PaperStory/></ScrollControls></Suspense>
     </Canvas></div>
