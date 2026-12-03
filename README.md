@@ -54,3 +54,12 @@ The output is a static site in `dist/`, so any static host works.
 - Background music starts only if the browser allows autoplay. Visitors can turn it on with
   the sound button.
 # ManojBhandari
+
+
+
+<img width="1470" height="956" alt="image" src="https://github.com/user-attachments/assets/98e22c0f-1a5c-4aa9-b95e-961f7fa3c4b2" />
+
+<img width="1470" height="956" alt="image" src="https://github.com/user-attachments/assets/64d9d8b0-5be8-4bc6-b0a0-df6633fd9c4f" />
+
+<img width="1470" height="956" alt="image" src="https://github.com/user-attachments/assets/9910bd5b-e6c8-42a9-8d2a-0aac83eb1754" />
+
